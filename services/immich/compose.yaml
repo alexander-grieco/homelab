@@ -1,0 +1,54 @@
+services:
+  application:
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    devices:
+      - /dev/dri:/dev/dri
+    container_name: app-immich-server
+    ports:
+      - 127.0.0.1:2283:2283
+    volumes:
+      - ${UPLOAD_LOCATION}:/data
+      - /etc/localtime:/etc/localtime:ro
+      - ./immich-data/thumbs:/data/thumbs
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+    # Healthcheck: defined by the image (immich-healthcheck).
+    restart: always
+
+  immich-machine-learning:
+    container_name: app-immich-machine-learning
+    # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    volumes:
+      - ./immich-data/model-cache:/cache
+    env_file:
+      - .env
+    # Healthcheck: defined by the image.
+    restart: always
+
+  redis:
+    container_name: app-immich-redis
+    image: docker.io/valkey/valkey:9@sha256:3b55fbaa0cd93cf0d9d961f405e4dfcc70efe325e2d84da207a0a8e6d8fde4f9
+    healthcheck:
+      test: redis-cli ping || exit 1
+    restart: always
+
+  database:
+    container_name: app-immich-postgres
+    image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.5
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_DB: ${DB_DATABASE_NAME}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      # DB_STORAGE_TYPE: 'HDD' # uncomment if the database is not on an SSD
+    volumes:
+      - ${DB_DATA_LOCATION}:/var/lib/postgresql
+    shm_size: 128mb
+    # Healthcheck: defined by the image.
+    restart: always

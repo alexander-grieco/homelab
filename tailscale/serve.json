@@ -10,6 +10,11 @@
       "endpoints": {
         "tcp:443": "tls-terminated-tcp://127.0.0.1:8443"
       }
+    },
+    "svc:immich": {
+      "endpoints": {
+        "tcp:443": "tls-terminated-tcp://127.0.0.1:2283"
+      }
     }
   }
 }

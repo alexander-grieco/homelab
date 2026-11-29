@@ -4,7 +4,7 @@ locals {
   services = [
     "vault",
     "caddy",
-    # "immich",
+    "immich",
   ]
 }
 
