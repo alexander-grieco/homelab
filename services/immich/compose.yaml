@@ -52,3 +52,26 @@ services:
     shm_size: 128mb
     # Healthcheck: defined by the image.
     restart: always
+  immich-public-proxy:
+    container_name: app-immich-public-proxy
+    image: alangrainger/immich-public-proxy:latest
+    environment:
+      PUBLIC_BASE_URL: https://photos.grieco.me
+      IMMICH_URL: http://application:2283
+    healthcheck:
+      test: curl -s http://localhost:3000/share/healthcheck -o /dev/null || exit 1
+      start_period: 10s
+      timeout: 5s
+    depends_on:
+      - application
+    restart: always
+
+  cloudflared:
+    container_name: app-immich-cloudflared
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}
+    depends_on:
+      - immich-public-proxy
+    restart: always
