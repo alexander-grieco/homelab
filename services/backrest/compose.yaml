@@ -14,11 +14,11 @@ services:
     env_file:
       - .env # VAULT_TOKEN=<your admin token>
     volumes:
-      - ./data:/data
-      - ./config:/config
-      - ./cache:/cache
-      - ./tmp:/tmp
-      - ./dumps:/dumps
+      - ./db/backrest:/data
+      - ./data/config:/config
+      - ./cache/xdg:/cache
+      - ./cache/tmp:/tmp
+      - ./data/dumps:/dumps
       - /home/alex/homelab:/userdata/homelab:ro
       - /mnt/backups:/repos
     restart: unless-stopped

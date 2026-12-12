@@ -12,6 +12,6 @@ services:
       - DOMAIN=${DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./caddy_data:/data # certificate + ACME account; keep it
-      - ./caddy_config:/config
+      - ./data:/data # certificate + ACME account; keep it
+      - ./config:/config
     restart: always

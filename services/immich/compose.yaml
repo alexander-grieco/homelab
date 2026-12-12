@@ -9,7 +9,7 @@ services:
     volumes:
       - ${UPLOAD_LOCATION}:/data
       - /etc/localtime:/etc/localtime:ro
-      - ./immich-data/thumbs:/data/thumbs
+      - ./data/thumbs:/data/thumbs
     env_file:
       - .env
     depends_on:
@@ -25,7 +25,7 @@ services:
     # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
     image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
     volumes:
-      - ./immich-data/model-cache:/cache
+      - ./cache/model-cache:/cache
     env_file:
       - .env
     # Healthcheck: defined by the image.
