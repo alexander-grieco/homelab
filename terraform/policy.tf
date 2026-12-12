@@ -5,6 +5,7 @@ locals {
     "vault",
     "caddy",
     "immich",
+    "backrest",
   ]
 }
 

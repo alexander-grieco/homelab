@@ -1,0 +1,24 @@
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:latest
+    container_name: app-backrest
+    network_mode: host
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      BACKREST_PORT: 127.0.0.1:9898
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+      TZ: America/Edmonton
+      VAULT_ADDR: http://127.0.0.1:8200
+    env_file:
+      - .env # VAULT_TOKEN=<your admin token>
+    volumes:
+      - ./data:/data
+      - ./config:/config
+      - ./cache:/cache
+      - ./tmp:/tmp
+      - ./dumps:/dumps
+      - /home/alex/homelab:/userdata/homelab:ro
+      - /mnt/backups:/repos
+    restart: unless-stopped
