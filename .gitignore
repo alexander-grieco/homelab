@@ -49,6 +49,7 @@ terraform.rc
 *.token
 *unseal-keys*
 **DS_Store*
+**.archive**
 
 ###############################################################################
 # Crash log files
