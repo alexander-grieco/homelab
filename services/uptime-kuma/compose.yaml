@@ -1,0 +1,12 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: app-uptime-kuma
+    network_mode: host # reaches *.tail50ac.ts.net the same way Caddy does
+    environment:
+      TZ: America/Edmonton
+      UPTIME_KUMA_HOST: 127.0.0.1 # listen on localhost only
+      UPTIME_KUMA_PORT: "3001"
+    volumes:
+      - ./db:/app/data
+    restart: unless-stopped

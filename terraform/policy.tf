@@ -6,6 +6,8 @@ locals {
     "caddy",
     "immich",
     "backrest",
+    "ntfy",
+    "uptime-kuma",
   ]
 }
 
