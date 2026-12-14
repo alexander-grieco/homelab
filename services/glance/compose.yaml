@@ -1,0 +1,10 @@
+services:
+  glance:
+    image: glanceapp/glance:latest
+    container_name: app-glance
+    network_mode: host
+    volumes:
+      - ./config:/app/config:ro
+    env_file:
+      - .env
+    restart: unless-stopped

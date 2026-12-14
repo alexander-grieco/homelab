@@ -20,6 +20,21 @@
       "endpoints": {
         "tcp:443": "tls-terminated-tcp://127.0.0.1:9898"
       }
+    },
+    "svc:ntfy": {
+      "endpoints": {
+        "tcp:443": "tls-terminated-tcp://127.0.0.1:2586"
+      }
+    },
+    "svc:uptime-kuma": {
+      "endpoints": {
+        "tcp:443": "tls-terminated-tcp://127.0.0.1:3001"
+      }
+    },
+    "svc:glance": {
+      "endpoints": {
+        "tcp:443": "tls-terminated-tcp://127.0.0.1:8081"
+      }
     }
   }
 }

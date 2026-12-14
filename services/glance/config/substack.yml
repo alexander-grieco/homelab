@@ -1,0 +1,12 @@
+- type: rss
+  title: Substack
+  style: detailed-list
+  limit: 30
+  collapse-after: 5
+  feeds:
+    - url: https://jaredhenderson.substack.com/feed
+      title: Jared Henderson
+    - url: https://bendhiman.substack.com/feed
+      title: Ben Dhiman
+    - url: https://www.derekthompson.org/feed
+      title: Derek Thompson

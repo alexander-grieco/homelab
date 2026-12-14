@@ -8,6 +8,7 @@ locals {
     "backrest",
     "ntfy",
     "uptime-kuma",
+    "glance",
   ]
 }
 

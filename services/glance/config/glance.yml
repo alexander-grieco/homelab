@@ -1,0 +1,276 @@
+server:
+  host: 127.0.0.1
+  port: 8081 # Caddy already uses 127.0.0.1:8080 on this host
+
+$include: theme.yml
+
+pages:
+  - name: Home
+    columns:
+      # ---------- left ----------
+      - size: small
+        widgets:
+          - type: clock
+            hour-format: 24h
+
+          - type: calendar
+            first-day-of-week: monday
+
+          - type: weather
+            location: Calgary, Canada
+            units: metric
+            hour-format: 24h
+
+          - type: server-stats
+            servers:
+              - type: local
+                name: mac-mini
+
+      # ---------- centre ----------
+      - size: full
+        widgets:
+          - type: search
+            search-engine: kagi
+            new-tab: true # Enter opens results in a new tab; Ctrl+Enter uses the same tab
+
+          - $include: substack.yml
+
+          - type: hacker-news
+            sort-by: top
+            limit: 15
+            collapse-after: 5
+
+          - type: videos
+            style: grid-cards
+            limit: 12
+            channels:
+              # - UCxxxxxxxxxxxxxxxxxxxxxx # replace with your channel IDs (one per line)
+              - UCBJycsmduvYEL83R_U4JriQ # MHBHD
+              - UCJ24N4O0bP7LGLBDvye7oCA # Matt D'Avella
+              - UCJa14zeVf8p6clixTOIOVyQ # jakkuh
+              - UCLGp7H4XuzA9TLJ0L4PUx8w # Teddy Baldassarre
+              - UCNKMpnM_Yvf6E-Hhf9btYqA # Jess Pelletier
+              - UCNSMdQtn1SuFzCZjfK2C7dQ # Fort Nine
+              - UCR19e9cb4HVBT9KNj6aVFXA # Benjamin Ortega
+              - UCR4Yfr8HAZJd9X24dwuAt1Q # Random Golf Club
+              - UCUmV8nJBzRDj0a7G0EQdDSA # William Dozier
+              - UCWqW23Ko6dbscptZYyQE-8A # Zip Tie Tuning
+              - UC_mmaVYaFmlfdxuKb6U69Yw # Speeed
+              - UCbbQalJ4OaC0oQ0AqRaOJ9g # Map Men
+              - UCeWaURbVb0kEFTpN2pB38cw # Mahalo My Dude
+              - UCew5br5cO1ZKO7Z_F1WA8Bg # Thats Good Sports
+              - UCg6jOxpPC46mnBs9NsgLcvg # Tom Grossi
+              - UChIUP-_S3PzypasXVsY1kJQ # John Green
+              - UCn0vuDgN_Z7IPeTiXwjsxzA # Maurice Moves
+              - UCpA8SRNrqDpq3Ad7lOCfCLg # About Here
+              - UCo71RUe6DX4w-Vd47rFLXPg # Typecraft
+              - UCx3FZj77zMjFP4K_ig6dvnA # Pablo Torre Finds Out
+              - UCvjJzc-UcTv2P5LR6NGP2lg # Downie Live
+
+      # ---------- right ----------
+      - size: small
+        widgets:
+          - type: monitor
+            title: Homelab
+            cache: 1m
+            sites:
+              - title: Immich
+                url: https://immich.grieco.tech
+              - title: Vault
+                url: https://vault.grieco.tech
+                check-url: https://vault.tail50ac.ts.net/v1/sys/health
+              - title: Backrest
+                url: https://backrest.grieco.tech
+              - title: Uptime Kuma
+                url: https://uptime-kuma.grieco.tech
+              - title: ntfy
+                url: https://ntfy.grieco.tech
+              - title: Photos (public)
+                url: https://photos.grieco.me
+
+          - type: bookmarks
+            groups:
+              - title: Homelab
+                links:
+                  - title: TrueNAS
+                    url: https://10.13.13.3
+                  - title: Tailscale admin
+                    url: https://login.tailscale.com/admin
+                  - title: Cloudflare
+                    url: https://dash.cloudflare.com
+
+          - type: custom-api
+            title: Tailscale Devices
+            title-url: https://login.tailscale.com/admin/machines
+            url: https://api.tailscale.com/api/v2/tailnet/-/devices
+            headers:
+              Authorization: Bearer ${TAILSCALE_API_KEY}
+            cache: 10m
+            options:
+              collapseAfter: 5
+              prioritiseTags: true
+            template: |
+              <style>
+                .device-info-container-tailscale {
+                  position: relative;
+                  overflow: hidden;
+                  height: 1.5em;
+                }
+
+                .device-info-tailscale {
+                  display: flex;
+                  transition: transform 0.2s ease, opacity 0.2s ease;
+                }
+
+                .device-ip-tailscale {
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  transform: translateY(-100%);
+                  opacity: 0;
+                  transition: transform 0.2s ease, opacity 0.2s ease;
+                }
+
+                .device-info-container-tailscale:hover .device-info-tailscale {
+                  transform: translateY(100%);
+                  opacity: 0;
+                }
+
+                .device-info-container-tailscale:hover .device-ip-tailscale {
+                  transform: translateY(0);
+                  opacity: 1;
+                }
+
+                .update-indicator-tailscale {
+                  width: 8px;
+                  height: 8px;
+                  border-radius: 50%;
+                  background-color: var(--color-primary);
+                  display: inline-block;
+                  margin-left: 4px;
+                  vertical-align: middle;
+                }
+
+                .offline-indicator-tailscale {
+                  width: 8px;
+                  height: 8px;
+                  border-radius: 50%;
+                  background-color: var(--color-negative);
+                  display: inline-block;
+                  margin-left: 4px;
+                  vertical-align: middle;
+                }
+
+                .device-name-container-tailscale {
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                }
+
+                .indicators-container-tailscale {
+                  display: flex;
+                  align-items: center;
+                  gap: 4px;
+                }
+              </style>
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="{{ .Options.IntOr "collapseAfter" 3 }}">
+                {{ range .JSON.Array "devices" }}
+                <li>
+                  <div class="flex items-center gap-10">
+                    <div class="device-name-container-tailscale grow">
+                      <span class="size-h4 block text-truncate color-primary">
+                        {{ findMatch "^([^.]+)" (.String "name") }}
+                      </span>
+                      <div class="indicators-container-tailscale">
+                        {{ if and (not ($.Options.BoolOr "disableUpdateIndicator" false)) (.Bool "updateAvailable") }}
+                        <span class="update-indicator-tailscale" data-popover-type="text" data-popover-text="Update Available"></span>
+                        {{ end }}
+
+                        {{ if not ($.Options.BoolOr "disableOfflineIndicator" false) }}
+                        {{ $lastSeen := .String "lastSeen" | parseTime "rfc3339" }}
+                        {{ if not ($lastSeen.After (offsetNow "-10s")) }}
+                        {{ $lastSeenTimezoned := $lastSeen.In now.Location }}
+                        <span class="offline-indicator-tailscale" data-popover-type="text"
+                          data-popover-text="Offline - Last seen {{ $lastSeenTimezoned.Format " Jan 2 3:04pm" }}"></span>
+                        {{ end }}
+                        {{ end }}
+
+                      </div>
+                    </div>
+                  </div>
+                  <div class="device-info-container-tailscale">
+                    <ul class="list-horizontal-text device-info-tailscale">
+                      <li>{{ .String "os" }}</li>
+                      <li>
+                        {{ if and ($.Options.BoolOr "prioritiseTags" false) (.Exists "tags.0") }}
+                          {{ trimPrefix "tag:" (.String "tags.0") }}
+                        {{ else }}
+                          {{ .String "user" }}
+                        {{ end }}
+                      </li>
+                    </ul>
+                    <div class="device-ip-tailscale">
+                      {{ .String "addresses.0"}}
+                    </div>
+                  </div>
+                </li>
+                {{ end }}
+              </ul>
+
+          - type: releases
+            show-source-icon: true
+            token: ${GITHUB_TOKEN}
+            repositories:
+              - immich-app/immich
+              - hashicorp/vault
+              - garethgeorge/backrest
+              - louislam/uptime-kuma
+              - binwiederhier/ntfy
+              - alangrainger/immich-public-proxy
+              - cloudflare/cloudflared
+              - caddyserver/caddy
+              - tailscale/tailscale
+              - glanceapp/glance
+
+          - type: repository
+            repository: alexander-grieco/.dotfiles
+            token: ${GITHUB_TOKEN}
+            pull-requests-limit: 3
+            issues-limit: 3
+            commits-limit: 5
+          - type: repository
+            repository: alexander-grieco/ansible
+            token: ${GITHUB_TOKEN}
+            commits-limit: 5
+
+  - name: Reading
+    columns:
+      - size: full
+        widgets:
+          - $include: substack.yml
+          # - type: rss
+          #   title: Blogs
+          #   style: detailed-list
+          #   limit: 30
+          #   collapse-after: 10
+          #   feeds:
+          #     - url: https://example.com/feed.xml # replace with your feeds
+          #       title: Example Blog
+
+          # - type: rss
+          #   title: Substack
+          #   style: detailed-list
+          #   limit: 30
+          #   collapse-after: 10
+          #   feeds:
+          #     - url: https://<name>.substack.com/feed # replace with your newsletters
+          #       title: <Newsletter name>
+
+          - type: hacker-news
+            sort-by: top
+            limit: 15
+            collapse-after: 5
+
+          - type: lobsters
+            sort-by: hot
+            limit: 15
