@@ -55,11 +55,11 @@ resource "cloudflare_zero_trust_access_policy" "photo_viewers" {
 
 resource "cloudflare_zero_trust_access_application" "photos" {
   account_id                = var.cloudflare_account_id
-  name                      = "Immich shared photos"
+  name                      = "Marlowe Photos"
   type                      = "self_hosted"
   domain                    = local.photos_host
   destinations              = [{ type = "public", uri = local.photos_host }]
-  session_duration          = "168h" # re-login weekly
+  session_duration          = "720h" # re-login monthly (30 days)
   allowed_idps              = [cloudflare_zero_trust_access_identity_provider.otp.id]
   auto_redirect_to_identity = true
   policies = [{
